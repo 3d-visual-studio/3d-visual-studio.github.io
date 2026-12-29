@@ -1,0 +1,34 @@
+---
+import { getInterface, getSite } from '../lib/content';
+import type { Lang } from '../lib/languages';
+import IconTelegram from './IconTelegram.astro';
+import IconWhatsapp from './IconWhatsapp.astro';
+
+const { lang } = Astro.props as { lang: Lang };
+const { контакты: c } = await getSite(lang);
+const ui = await getInterface(lang);
+const t = ui.контакты;
+const hints = c.что_прислать ?? [];
+---
+<section id="contact" class="section section--panel">
+  <h2 class="title">{ui.разделы.контакты}</h2>
+  <div class:list={['contacts', hints.length > 0 && 'contacts--wide']}>
+    <dl class="contacts__list">
+      {c.телефон && (
+        <div><dt>{t.телефон}</dt><dd><a href={`tel:${c.телефон.replace(/[^+\d]/g, '')}`}>{c.телефон}</a></dd></div>
+      )}
+      <div><dt>{t.почта}</dt><dd><a href={`mailto:${c.почта}`}>{c.почта}</a></dd></div>
+      <div><dt>{t.город}</dt><dd>{c.город}</dd></div>
+    </dl>
+    {hints.length > 0 && (
+      <div class="contacts__hints">
+        <h3 class="label">{t.что_прислать}</h3>
+        <ol>{hints.map((hint) => <li>{hint}</li>)}</ol>
+      </div>
+    )}
+    <div class="contacts__buttons">
+      <a class="messenger" href={c.telegram}><IconTelegram /><span>{t.telegram}</span></a>
+      <a class="messenger" href={c.whatsapp}><IconWhatsapp /><span>{t.whatsapp}</span></a>
+    </div>
+  </div>
+</section>

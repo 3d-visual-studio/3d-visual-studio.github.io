@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Contacts from '../../components/Contacts.astro';
+import { fill, getInterface, getLanguages, getProjects, getSite, langParam, photoCount } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const languages = await getLanguages();
+  return languages.map((l) => ({ params: { lang: langParam(l) }, props: { lang: l.code, base: l.base } }));
+}
+
+const { lang, base } = Astro.props;
+const site = await getSite(lang);
+const ui = await getInterface(lang);
+const t = ui.главная;
+const { первый_экран: hero, обо_мне: about } = site;
+const projects = await Promise.all(
+  (await getProjects(lang)).map(async (p) => ({ ...p, url: `${base}projects/${p.id}/`, count: await photoCount(p.photos.length, lang) })),
+);
+---
+<Base lang={lang} title={fill(ui.заголовок_вкладки, { имя: site.имя })} description={hero.текст}>
+  <section class="hero">
+    <div class="hero__text">
+      <h1>{hero.заголовок}</h1>
+      <p>{hero.текст}</p>
+      <div class="hero__buttons">
+        <a class="btn btn--large btn--accent" href="#contact">{t.связаться}</a>
+        <a class="btn btn--large" href="#works">{t.смотреть_работы}</a>
+      </div>
+    </div>
+    <div class="hero__image">
+      <Image src={hero.картинка} alt={hero.подпись_картинки} widths={[480, 800, 1344]} sizes="(min-width: 1000px) min(57vw, 760px), (min-width: 700px) 600px, 92vw" loading="eager" fetchpriority="high" />
+    </div>
+  </section>
+
+  <section id="about" class="section section--panel">
+    <h2 class="title">{ui.разделы.обо_мне}</h2>
+    <div class="about">
+      <figure class="about__photo">
+        <Image src={about.портрет} alt={site.имя} widths={[340, 640]} sizes="(max-width: 700px) 92vw, 340px" />
+        <figcaption>
+          <span class="about__name">{site.имя}</span>
+          <span class="about__role">{site.профессия} · {site.город}</span>
+        </figcaption>
+      </figure>
+      <div class="about__blocks">
+        <div class="about__block">
+          <h3 class="label">{t.опыт}</h3>
+          <p>{about.опыт}</p>
+        </div>
+        <div class="about__block">
+          <h3 class="label">{t.инструменты}</h3>
+          <div>
+            {Object.entries(about.инструменты).map(([name, use]) => (
+              <div class="tool"><span>{name}</span><span>{use}</span></div>
+            ))}
+          </div>
+        </div>
+        <div class="about__block">
+          <h3 class="label">{t.подход}</h3>
+          <p>{about.подход}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="works" class="section">
+    <div class="works__head">
+      <h2 class="title">{ui.разделы.портфолио}</h2>
+      <span>{fill(t.проектов, { число: projects.length })}</span>
+    </div>
+    <div class="works">
+      {projects.map((p) => (
+        <article class="card">
+          <a class="card__cover" href={p.url} aria-label={fill(t.открыть_проект, { проект: p.title })}>
+            <Image src={p.cover.image} alt={`${p.title}: ${p.cover.alt}`} widths={[480, 800, 1200]} sizes="(max-width: 960px) 92vw, 590px" />
+          </a>
+          <div class="card__head">
+            <h3>{p.title}</h3>
+            <span>{p.kind} · {p.count}</span>
+          </div>
+          <div class="card__foot">
+            <p>{p.short}</p>
+            <a class="btn" href={p.url}>{t.смотреть_проект}</a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <Contacts lang={lang} />
+</Base>

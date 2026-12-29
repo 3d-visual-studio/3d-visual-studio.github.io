@@ -1,0 +1,30 @@
+# Тексты сайта на английском. ЧЕРНОВИК: нужна проверка дизайнера.
+# Почта, ссылки и картинки общие для всех языков, они в site.yaml.
+
+имя: "[Name] [Surname]"
+профессия: "3D visualiser"
+# Город пишется только здесь. В тексты ниже он подставится сам вместо {город}.
+город: "[City]"
+
+первый_экран:
+  заголовок: "3D interior visualisation"
+  текст: "Photorealistic images of spaces for interior designers and architects."
+  подпись_картинки: "Isometric 3D cutaway of an apartment with dimension lines: open-plan kitchen and living room, bedroom and bathroom"
+
+обо_мне:
+  опыт: "I create realistic 3D visualisations for interior designers and architects. I work remotely with clients from {город} and beyond, specialising in residential and commercial interiors."
+  инструменты:
+    3ds Max: "scene and furniture modelling"
+    Corona Renderer: "realistic lighting, materials and final rendering"
+    Photoshop: "post-production and colour correction"
+  подход: |
+    You send me drawings, references and a list of materials.
+    We agree on camera angles and lighting using draft renders.
+    Once you approve them, I deliver the final images in high resolution.
+
+контакты:
+  город: "{город}, working remotely"
+  что_прислать:
+    - "Drawings or a floor plan"
+    - "References: examples of interiors you like"
+    - "A list of materials and furniture"

@@ -1,0 +1,142 @@
+---
+import { getImage, Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import Contacts from '../../../components/Contacts.astro';
+import { fill, getInterface, getLanguages, getProjects, getSite, langParam } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const languages = await Promise.all(
+    (await getLanguages()).map(async (l) => ({ ...l, projects: await getProjects(l.code) })),
+  );
+  return languages.flatMap((l) =>
+    l.projects.map((project, i) => ({
+      params: { lang: langParam(l), slug: project.id },
+      props: {
+        lang: l.code,
+        base: l.base,
+        project,
+        next: l.projects[(i + 1) % l.projects.length],
+        translations: Object.fromEntries(
+          languages.filter((o) => o.projects.some((p) => p.id === project.id)).map((o) => [o.code, `${o.base}projects/${project.id}/`]),
+        ),
+      },
+    })),
+  );
+}
+
+const { project: p, next, lang, base, translations } = Astro.props;
+const site = await getSite(lang);
+const ui = await getInterface(lang);
+const t = ui.проект;
+const photos = await Promise.all(
+  p.photos.map(async (ph) => ({
+    ...ph,
+    full: (await getImage({ src: ph.image, width: Math.min(2000, ph.image.width) })).src,
+  })),
+);
+// Каждый раздел «## …» из описания становится отдельной колонкой
+const columns = p.html.split(/(?=<h2)/).filter((s) => s.trim());
+---
+<Base lang={lang} translations={translations} title={`${p.title} — ${site.имя}`} description={p.short}>
+  <section class="section project">
+    <div><a class="btn" href={`${base}#works`}>← {t.все_проекты}</a></div>
+
+    <div class="project__head">
+      <div>
+        <span class="project__kind">{[p.kind, p.area].filter(Boolean).join(' · ')}</span>
+        <h1 class="title">{p.title}</h1>
+      </div>
+      {p.text && <p>{p.text}</p>}
+    </div>
+
+    <div class="gallery">
+      {photos.map((ph, i) => (
+        <a class="gallery__item" href={ph.full} data-photo={i} aria-label={fill(t.открыть_изображение, { номер: i + 1, всего: photos.length })}>
+          <Image src={ph.image} alt={ph.alt} widths={[480, 800, 1200]} sizes="(max-width: 780px) 92vw, 590px" loading={i < 2 ? 'eager' : 'lazy'} />
+        </a>
+      ))}
+    </div>
+
+    <div class="project__info">
+      {p.facts.length > 0 && (
+        <div class="facts">
+          {p.facts.map(([label, value]) => (
+            <div><span>{label}</span><span>{value}</span></div>
+          ))}
+        </div>
+      )}
+      {columns.length > 0 && (
+        <div class="story">{columns.map((html) => <div set:html={html} />)}</div>
+      )}
+    </div>
+
+    <div class="project__nav">
+      <a class="btn" href={`${base}#works`}>← {t.все_проекты}</a>
+      {next.id !== p.id && (
+        <a class="btn btn--accent" href={`${base}projects/${next.id}/`}>{fill(t.следующий, { проект: next.title })} →</a>
+      )}
+    </div>
+  </section>
+
+  <dialog class="lightbox" aria-label={ui.просмотр_фото.название}>
+    <div class="lightbox__bar">
+      <span>{p.title} · <span data-counter></span></span>
+      <button type="button" data-close aria-label={ui.просмотр_фото.закрыть}>✕</button>
+    </div>
+    <div class="lightbox__stage">
+      <button type="button" data-step="-1" aria-label={ui.просмотр_фото.предыдущее}>←</button>
+      <img alt="" />
+      <button type="button" data-step="1" aria-label={ui.просмотр_фото.следующее}>→</button>
+    </div>
+  </dialog>
+
+  <Contacts lang={lang} />
+</Base>
+
+<script>
+  // На обычном сайте просмотр один; в файле для показа (scripts/single-file.mjs) — по одному на проект
+  document.querySelectorAll<HTMLDialogElement>('.lightbox').forEach((box) => {
+    const img = box.querySelector('img')!;
+    const counter = box.querySelector('[data-counter]')!;
+    const items = [...box.parentElement!.querySelectorAll<HTMLAnchorElement>('[data-photo]')];
+    let current = 0;
+
+    function show(i: number) {
+      current = (i + items.length) % items.length;
+      img.src = items[current].href;
+      img.alt = items[current].querySelector('img')!.alt;
+      counter.textContent = `${current + 1} / ${items.length}`;
+    }
+
+    items.forEach((item, i) =>
+      item.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        show(i);
+        box.showModal();
+      }),
+    );
+    box.querySelector('[data-close]')!.addEventListener('click', () => box.close());
+    box.querySelectorAll<HTMLElement>('[data-step]').forEach((b) =>
+      b.addEventListener('click', () => show(current + Number(b.dataset.step))),
+    );
+    box.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') show(current + 1);
+      if (e.key === 'ArrowLeft') show(current - 1);
+    });
+
+    // Листание свайпом; жест двумя пальцами и увеличенное фото не трогаем
+    let start: Touch | null = null;
+    box.addEventListener('touchstart', (e) => {
+      const zoomed = (window.visualViewport?.scale ?? 1) > 1.01;
+      start = e.touches.length === 1 && !zoomed ? e.touches[0] : null;
+    }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      if (!start) return;
+      const dx = e.changedTouches[0].clientX - start.clientX;
+      const dy = e.changedTouches[0].clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) show(current + (dx < 0 ? 1 : -1));
+    });
+  });
+</script>

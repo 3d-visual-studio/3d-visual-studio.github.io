@@ -1,0 +1,46 @@
+# Надписи интерфейса на английском. Структура та же, что в interface.ru.yaml.
+# Слова в фигурных скобках, например {имя}, сайт подставит сам: не меняйте их.
+
+заголовок_вкладки: "{имя} — 3D interior visualisation"
+
+разделы:
+  обо_мне: "About"
+  портфолио: "Portfolio"
+  контакты: "Contact"
+
+главная:
+  связаться: "Get in touch"
+  смотреть_работы: "View work"
+  опыт: "Services"
+  инструменты: "Tools"
+  подход: "How it works"
+  проектов: "Projects: {число}"
+  смотреть_проект: "View project"
+  открыть_проект: "Open project {проект}"
+
+# В английском две формы: 1 (one) и все остальные числа (other)
+число_изображений:
+  one: "{число} image"
+  other: "{число} images"
+
+проект:
+  все_проекты: "All projects"
+  следующий: "Next project: {проект}"
+  открыть_изображение: "Open image {номер} of {всего}"
+  подпись_изображения: "{проект}, image {номер}"
+
+просмотр_фото:
+  название: "Image viewer"
+  закрыть: "Close"
+  предыдущее: "Previous image"
+  следующее: "Next image"
+
+контакты:
+  телефон: "Phone"
+  почта: "Email"
+  город: "Location"
+  telegram: "Message on Telegram"
+  whatsapp: "Message on WhatsApp"
+  что_прислать: "What to send first"
+
+подвал: "© 2026 {имя}. All rights reserved"

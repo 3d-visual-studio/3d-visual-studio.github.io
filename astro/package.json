@@ -1,0 +1,21 @@
+{
+  "name": "website-3d-visualisator",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
+    "single": "npm run build && node scripts/single-file.mjs",
+    "phone": "ASTRO_TELEMETRY_DISABLED=1 node scripts/phone.mjs",
+    "publish-site": "node scripts/publish.mjs",
+    "icon": "node scripts/make-icon.mjs",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview"
+  },
+  "dependencies": {
+    "@fontsource/onest": "^5.3.2",
+    "astro": "^7.5.3",
+    "sharp": "^0.35.6",
+    "uqr": "^0.1.3"
+  }
+}

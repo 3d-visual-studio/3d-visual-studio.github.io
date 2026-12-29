@@ -1,0 +1,8 @@
+[
+  { "name": "Пудра и дерево", "bg": "#efe2dc", "panel": "#f8efea", "ink": "#3a2925", "muted": "#6b524c", "soft": "#dcc4ba", "field": "#fff9f6", "accent": "#9e5143", "on-accent": "#fff6f2" },
+  { "name": "Бежево-оливковая", "bg": "#eae4d8", "panel": "#f5f1e8", "ink": "#2a2a22", "muted": "#5f5d4e", "soft": "#d0cab9", "field": "#fcfaf4", "accent": "#57633f", "on-accent": "#f7f3ea" },
+  { "name": "Светлый графит", "bg": "#e6e6e3", "panel": "#f3f3f1", "ink": "#242526", "muted": "#5c5e60", "soft": "#c9cac7", "field": "#fcfcfb", "accent": "#2f3437", "on-accent": "#f5f5f3" },
+  { "name": "Песок и латунь", "bg": "#efe7d8", "panel": "#f8f3e9", "ink": "#33291c", "muted": "#69593f", "soft": "#dacdb4", "field": "#fffcf5", "accent": "#80602a", "on-accent": "#fff9ec" },
+  { "name": "Туман и синий", "bg": "#e1e6e9", "panel": "#f0f3f5", "ink": "#1f2a33", "muted": "#52616c", "soft": "#c3cdd3", "field": "#fbfcfd", "accent": "#35566e", "on-accent": "#f4f8fa" },
+  { "name": "Тауп и слива", "bg": "#e6dfdd", "panel": "#f3eeec", "ink": "#2e2529", "muted": "#65565c", "soft": "#cdc1bf", "field": "#fcf9f8", "accent": "#6b3f50", "on-accent": "#fbf3f5" }
+]

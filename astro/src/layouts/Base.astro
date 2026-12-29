@@ -1,0 +1,69 @@
+---
+import '@fontsource/onest/400.css';
+import '@fontsource/onest/500.css';
+import '@fontsource/onest/600.css';
+import '../styles/global.css';
+import { Image } from 'astro:assets';
+import { fill, getInterface, getLanguages, getSite } from '../lib/content';
+import type { Lang } from '../lib/languages';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  /** Адреса этой же страницы на других языках; если перевода нет, ведём на главную языка */
+  translations?: Partial<Record<Lang, string>>;
+}
+const { title, description, lang, translations = {} } = Astro.props;
+const site = await getSite(lang);
+const { логотип: logo } = site;
+const ui = await getInterface(lang);
+const languages = await getLanguages();
+const { base } = languages.find((l) => l.code === lang)!;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+  </head>
+  <body id="top">
+    <header class="site-header">
+      <div class="wrap site-header__row">
+        <a class="site-header__name" href={base}>
+          {/* SVG отдаём как есть, остальные картинки сжимаем: 120 точек хватает для чётких экранов */}
+          {logo && (logo.format === 'svg'
+            ? <img class="site-header__logo" src={logo.src} width={logo.width} height={logo.height} alt="" />
+            : <Image class="site-header__logo" src={logo} height={120} width={Math.round((120 * logo.width) / logo.height)} alt="" loading="eager" />)}
+          <span>{site.имя} / {site.профессия}</span>
+        </a>
+        <nav class="site-nav">
+          <a href={`${base}#about`}>{ui.разделы.обо_мне}</a>
+          <a href={`${base}#works`}>{ui.разделы.портфолио}</a>
+          <a href={`${base}#contact`}>{ui.разделы.контакты}</a>
+          {languages.length > 1 && (
+            <span class="languages">
+              {languages.map((l) => (
+                <a href={translations[l.code] ?? l.base} lang={l.code} hreflang={l.code} aria-label={l.name} aria-current={l.code === lang ? 'true' : undefined}>{l.label}</a>
+              ))}
+            </span>
+          )}
+        </nav>
+      </div>
+    </header>
+
+    <main class="frame">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap site-footer__row">
+        <span>{fill(ui.подвал, { имя: site.имя })}</span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,218 @@
+/* Цвета сайта: «Песок и латунь» */
+:root {
+  --bg: #efe7d8;
+  --panel: #f8f3e9;
+  --ink: #33291c;
+  --muted: #69593f;
+  --soft: #dacdb4;
+  --field: #fffcf5;
+  --accent: #80602a;
+  --on-accent: #fff9ec;
+  --pad-x: clamp(16px, 4vw, 40px);
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 17px/1.5 'Onest', 'Helvetica Neue', Arial, sans-serif;
+}
+h1, h2, h3, p, dl, dd, figure { margin: 0; }
+h1, h2, h3 { font-weight: 500; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+/* Общие элементы */
+.wrap { max-width: 1280px; margin: 0 auto; padding-inline: var(--pad-x); }
+.frame { max-width: 1280px; margin: 0 auto; border-inline: 1px solid var(--soft); }
+.section {
+  display: flex; flex-direction: column; gap: 40px;
+  padding: clamp(48px, 6vw, 80px) var(--pad-x);
+  border-top: 1px solid var(--ink);
+}
+.section--panel { background: var(--panel); }
+.title {
+  font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -0.02em;
+  text-transform: uppercase; text-wrap: balance;
+}
+.label { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 21px;
+  border: 1px solid var(--ink); border-radius: 999px; font-size: 15px;
+}
+.btn--large { min-height: 48px; padding: 0 28px; font-size: 16px; }
+.btn--accent { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+
+/* Шапка и подвал */
+.site-header { border-bottom: 1px solid var(--ink); background: var(--panel); }
+.site-header__row {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 12px 32px; padding-block: 18px;
+}
+.site-header__logo { flex: none; width: auto; height: 40px; max-width: 120px; object-fit: contain; margin-block: -6px; }
+.site-header__name { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; }
+.languages { display: flex; gap: 12px; }
+.languages a { color: var(--muted); }
+.languages a[aria-current] { color: var(--ink); font-weight: 500; }
+.site-footer { border-top: 1px solid var(--ink); font-size: 14px; }
+.site-footer__row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 32px; padding-block: 22px; }
+
+/* Первый экран */
+.hero {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 40px 48px;
+  padding: clamp(48px, 7vw, 96px) var(--pad-x);
+}
+.hero__text { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+.hero h1 {
+  font-size: clamp(30px, 4.4vw, 60px); line-height: 0.98; letter-spacing: -0.02em;
+  text-transform: uppercase; text-wrap: balance;
+}
+.hero p { max-width: 460px; font-size: 19px; }
+.hero__buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+.hero__image { flex: 1 1 380px; min-width: 0; max-width: 600px; width: 100%; margin: 0 auto; }
+.hero__image img {
+  width: 100%; height: auto; mix-blend-mode: multiply;
+  filter: brightness(1.17); /* высветляет серый фон картинки, чтобы он слился с фоном сайта */
+  --fade: transparent, #000 10%, #000 90%, transparent;
+  mask-image: linear-gradient(to right, var(--fade)), linear-gradient(to bottom, var(--fade));
+  mask-composite: intersect;
+}
+/* На компьютере картинка крупная: немного заходит под край текста и выступает за правую границу */
+@media (min-width: 1000px) {
+  .hero { flex-wrap: nowrap; gap: 0; padding-block: 56px; }
+  .hero__text { flex: none; width: min(590px, 43.4vw); position: relative; z-index: 1; }
+  .hero__image {
+    flex: 1 1 0; max-width: none;
+    margin-left: max(-70px, -5vw);
+    margin-right: calc(0px - var(--pad-x) - clamp(0px, (100vw - 1300px) / 2, 40px));
+  }
+}
+
+/* Обо мне */
+.about { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; }
+.about__photo { flex: 0 1 340px; min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+.about__photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--ink); }
+.about__photo figcaption { display: flex; flex-direction: column; gap: 6px; padding-top: 16px; border-top: 1px solid var(--ink); }
+.about__name { font-size: 26px; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
+.about__role { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.about__blocks { flex: 1 1 420px; min-width: 0; border-bottom: 1px solid var(--ink); }
+.about__block { display: flex; flex-direction: column; gap: 10px; padding: 20px 0; border-top: 1px solid var(--ink); }
+.about__block p { max-width: 640px; white-space: pre-line; } /* переносы строк из site.yaml */
+.tool { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 8px 0; border-bottom: 1px dashed var(--soft); }
+.tool span:first-child { flex: 0 0 170px; font-weight: 500; }
+.tool span:last-child { flex: 1 1 220px; min-width: 0; color: var(--muted); }
+
+/* Портфолио */
+.works__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 40px; }
+.works__head span { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.works { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 40px 28px; }
+.card { display: flex; flex-direction: column; min-width: 0; }
+.card__cover { display: block; border: 1px solid var(--ink); background: var(--panel); }
+.card__cover img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.card__head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 8px 20px; padding: 16px 0 12px; border-bottom: 1px solid var(--ink);
+}
+.card__head h3 { font-size: clamp(22px, 2.4vw, 30px); line-height: 1.15; text-transform: uppercase; letter-spacing: -0.01em; }
+.card__head span { font-size: 14px; color: var(--muted); }
+.card__foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding-top: 14px; }
+.card__foot p { flex: 1 1 240px; min-width: 0; font-size: 15px; color: var(--muted); }
+
+/* Страница проекта */
+.project { gap: 28px; border-top: 0; }
+.project__head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 16px 48px; padding-bottom: 20px; border-bottom: 1px solid var(--ink);
+}
+.project__head > div { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.project__head > p { flex: 1 1 320px; min-width: 0; max-width: 520px; }
+.project__kind { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.gallery { columns: 2 340px; column-gap: 20px; }
+@media (min-width: 764px) { .gallery { margin-bottom: -20px; } } /* две колонки: убираем отступ под последним фото */
+.gallery__item {
+  /* inline-block: иначе Safari переносит отступ в начало второй колонки, и фото стоят неровно */
+  display: inline-block; width: 100%; vertical-align: top; margin: 0 0 20px; border: 1px solid var(--ink);
+  background: var(--panel); cursor: zoom-in; break-inside: avoid;
+}
+.gallery__item img { width: 100%; height: auto; }
+.project__info { display: flex; flex-direction: column; gap: 40px; }
+.facts { border-top: 1px solid var(--ink); }
+.facts div { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 12px 0; border-bottom: 1px dashed var(--soft); }
+.facts span:first-child { flex: 0 0 200px; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.facts span:last-child { flex: 1 1 260px; min-width: 0; }
+.project__nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 24px; border-top: 1px solid var(--ink); }
+/* Кнопки одной ширины при любом названии: длинное переносится на вторую строку */
+.project__nav .btn { justify-content: center; width: 360px; padding-block: 8px; text-align: center; }
+/* Узкий экран: во всю ширину, «Следующий проект» сверху */
+@media (max-width: 819px) {
+  .project__nav { flex-direction: column-reverse; }
+  .project__nav .btn { width: 100%; min-height: 48px; }
+}
+
+/* Текст из описания проекта */
+.story { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 40px 56px; }
+.story > div { min-width: 0; }
+.story h2 { margin-bottom: 10px; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; }
+.story p { margin-bottom: 14px; color: var(--muted); }
+.story ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.story li {
+  position: relative; padding: 14px 0 14px 44px;
+  border-top: 1px solid var(--soft); color: var(--muted); counter-increment: step;
+}
+.story li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; font-size: 14px; line-height: 25.5px; }
+.story li p { margin: 0; }
+.story li strong { display: block; margin-bottom: 2px; font-weight: 500; color: var(--ink); }
+
+/* Просмотр фото на весь экран */
+.lightbox {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  background: rgba(14, 14, 14, 0.94); color: #f6f6f4;
+}
+.lightbox[open] { display: flex; flex-direction: column; }
+.lightbox::backdrop { background: transparent; }
+body:has(.lightbox[open]) { overflow: hidden; }
+.lightbox__bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; letter-spacing: 0.06em; text-transform: uppercase; }
+.lightbox__stage { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 0; }
+.lightbox img { flex: 1 1 auto; min-width: 0; max-height: 100%; object-fit: contain; }
+.lightbox button { flex: 0 0 44px; width: 44px; height: 44px; padding: 0; border: 1px solid #f6f6f4; border-radius: 999px; background: transparent; font-size: 18px; }
+
+/* Контакты */
+.contacts { max-width: 640px; display: flex; flex-direction: column; gap: 24px; }
+.contacts__list { border-bottom: 1px solid var(--ink); }
+.contacts__list div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 14px 0; border-top: 1px dashed var(--soft); }
+.contacts__list div:first-child { border-top: 1px solid var(--ink); }
+.contacts__list dt { flex: 0 0 110px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.contacts__list dd { flex: 1 1 200px; min-width: 0; font-size: 20px; overflow-wrap: anywhere; }
+.contacts__buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.messenger svg { width: 24px; height: 24px; }
+.contacts__hints { margin-top: 16px; padding-top: 18px; border-top: 1px solid var(--ink); }
+.contacts__hints ol { margin: 10px 0 0; padding: 0; list-style: none; counter-reset: hint; }
+.contacts__hints li { display: flex; align-items: baseline; gap: 20px; padding: 11px 0; border-bottom: 1px dashed var(--soft); counter-increment: hint; }
+.contacts__hints li::before { content: counter(hint, decimal-leading-zero); flex: 0 0 20px; font-size: 14px; color: var(--muted); }
+/* Одна колонка: между контактами и подсказкой одна общая линия, под подсказкой сплошная */
+@media (max-width: 899px) {
+  .contacts--wide .contacts__list { border-bottom: 0; }
+  .contacts--wide .contacts__hints { margin-top: -24px; } /* убирает промежуток между блоками */
+  .contacts__hints li:last-child { border-bottom: 1px solid var(--ink); }
+}
+/* Широкий экран: подсказка справа, кнопки слева под контактами. На узком кнопки идут после подсказки. */
+@media (min-width: 900px) {
+  .contacts--wide { max-width: none; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; gap: 24px 56px; align-items: start; }
+  .contacts--wide .contacts__hints { grid-area: 1 / 2 / 3 / 3; margin-top: 0; }
+  .contacts--wide .contacts__buttons { grid-area: 2 / 1; }
+}
+/* Кнопки делят ширину блока поровну, а если не помещаются в ряд, встают друг под другом */
+.messenger {
+  flex: 1 1 244px; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 20px;
+  border: 1px solid var(--ink); border-radius: 999px; background: var(--field); font-size: 15px;
+}
+.messenger span { min-width: 10.8em; } /* надписи одной ширины, чтобы значки стояли друг под другом */
