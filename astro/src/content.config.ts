@@ -6,6 +6,16 @@ import { LANGUAGE_KEYS } from './lib/languages';
 const text = z.coerce.string().trim().min(1);
 const yesNo = z.enum(['да', 'нет']).transform((v) => v === 'да');
 
+/** Дата без года, «15.12» → 1215: такие числа удобно сравнивать */
+const dayMonth = z.coerce.string().trim().transform((v, ctx) => {
+  const [, day, month] = v.match(/^(\d\d)\.(\d\d)$/) ?? [];
+  // Год високосный, чтобы 29.02 тоже считалось датой
+  const date = new Date(Date.UTC(2028, Number(month) - 1, Number(day)));
+  if (day && date.getUTCMonth() === Number(month) - 1 && date.getUTCDate() === Number(day)) return Number(month) * 100 + Number(day);
+  ctx.addIssue({ code: 'custom', message: `нужна дата в кавычках: день и месяц, например "15.12", а указано «${v}»` });
+  return z.NEVER;
+});
+
 const slugOf = (entry: string) => {
   const slug = entry.split('/')[0];
   if (!/^[a-z0-9-]+$/.test(slug)) {
@@ -70,6 +80,9 @@ const site = defineCollection({
       имя: text,
       профессия: text,
       логотип: image().nullish(),
+      новогоднее_украшение: z
+        .strictObject({ показывать: yesNo, с: dayMonth, по: dayMonth, логотип: image().nullish() })
+        .optional(),
       город: text,
       из_города: text.optional(),
       первый_экран: z.strictObject({

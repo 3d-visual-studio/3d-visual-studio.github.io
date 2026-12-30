@@ -57,6 +57,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .site-header__logo { flex: none; width: auto; height: 40px; max-width: 120px; object-fit: contain; margin-block: -6px; }
 .site-header__name { display: inline-flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+/* Новогоднее украшение: класс new-year ставит скрипт в Base.astro по датам из site.yaml */
+.site-header__logo--festive { display: none; height: 46px; margin-block: -12px -6px; } /* выше на звезду, само дерево того же размера */
+.new-year .site-header__logo--festive { display: block; }
+.new-year .site-header__logo--festive + .site-header__logo { display: none; }
+.new-year .site-header { position: relative; }
+.new-year .site-header::after {
+  content: ''; position: absolute; z-index: 2; inset: 100% 0 auto; height: 26px; pointer-events: none;
+  background: url('../assets/garland.svg') repeat-x center top;
+}
+/* Имя, под ним профессия: длинное имя не ломает строку на телефоне */
+.site-header__text { display: flex; flex-direction: column; line-height: 1.3; }
+.site-header__role { font-size: 12px; font-weight: 400; color: var(--muted); white-space: nowrap; }
 .site-nav { display: flex; flex-wrap: wrap; gap: 8px 28px; font-size: 15px; }
 .languages { display: flex; gap: 12px; }
 .languages a { color: var(--muted); }
@@ -98,14 +110,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Обо мне */
 .about { display: flex; flex-wrap: wrap; gap: 40px 56px; align-items: flex-start; }
 .about__photo { flex: 0 1 340px; min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 18px; }
+@media (max-width: 480px) { .about__photo { flex-basis: 100%; } } /* телефон: вровень с текстом ниже */
 .about__photo img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border: 1px solid var(--ink); }
 .about__photo figcaption { display: flex; flex-direction: column; gap: 6px; padding-top: 16px; border-top: 1px solid var(--ink); }
-.about__name { font-size: 26px; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
+.about__name { font-size: 26px; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; overflow-wrap: anywhere; } /* очень длинная фамилия переносится, а не сдвигает страницу */
 .about__role { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .about__blocks { flex: 1 1 420px; min-width: 0; border-bottom: 1px solid var(--ink); }
 .about__block { display: flex; flex-direction: column; gap: 10px; padding: 20px 0; border-top: 1px solid var(--ink); }
 .about__block p { max-width: 640px; white-space: pre-line; } /* переносы строк из site.yaml */
 .tool { display: flex; flex-wrap: wrap; gap: 2px 24px; padding: 8px 0; border-bottom: 1px dashed var(--soft); }
+.tool:last-child { padding-bottom: 0; border-bottom: 0; } /* дальше идёт сплошная линия блока */
 .tool span:first-child { flex: 0 0 170px; font-weight: 500; }
 .tool span:last-child { flex: 1 1 220px; min-width: 0; color: var(--muted); }
 
@@ -127,8 +141,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* Страница проекта */
 .project { gap: 28px; border-top: 0; }
+/* По верхнему краю: название стоит на одном месте при любой длине описания */
 .project__head {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
   gap: 16px 48px; padding-bottom: 20px; border-bottom: 1px solid var(--ink);
 }
 .project__head > div { flex: 1 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }

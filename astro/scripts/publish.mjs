@@ -211,25 +211,29 @@ function pull(remote) {
 
 async function ask(question) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  // Если ввод закрыт, считаем, что ответа нет
-  const answer = await Promise.race([rl.question(question), new Promise((done) => rl.once('close', () => done('')))]);
+  // null: ввод закрыт (Ctrl+C или закрытое окно), ответа уже не будет. Это всегда отмена
+  const answer = await Promise.race([rl.question(question), new Promise((done) => rl.once('close', () => done(null)))]);
   rl.close();
-  return answer.trim().toLowerCase();
+  return answer === null ? null : answer.trim().toLowerCase();
 }
-const YES = ['да', 'д', 'yes', 'y'];
+const VIEW = ['1', 'посмотреть', 'п', 'view', 'v'];
+const YES = ['2', 'да', 'д', 'yes', 'y'];
+const NO = ['3', 'нет', 'н', 'no', 'n'];
 
-// Вопрос перед отправкой: да, посмотреть сайт в браузере (сколько угодно раз) или отмена.
+// Вопрос перед отправкой: посмотреть сайт в браузере (сколько угодно раз), да или нет.
+// «Посмотреть» стоит первым намеренно: случайная единица ничего не отправит.
 // getDist возвращает папку собранного сайта или null, если показать его нельзя.
 async function confirm(question, action, getDist) {
-  console.log(`\n${question} Напишите ответ и нажмите Enter:`);
-  console.log(`  да          ${action}`);
-  console.log('  посмотреть  открыть эту версию сайта в браузере, пока ничего не отправляя');
-  console.log('  Enter       отменить');
   let preview;
   try {
     for (;;) {
-      const answer = await ask('Ваш ответ: ');
-      if (!['посмотреть', 'п', 'view', 'v'].includes(answer)) return YES.includes(answer);
+      console.log(`\n${question} Введите цифру и нажмите Enter:`);
+      console.log(`  1  посмотреть  ${preview ? 'открыть в браузере ещё раз' : 'открыть эту версию в браузере, ничего не отправляя'}`);
+      console.log(`  2  да          ${action}`);
+      console.log('  3  нет         отменить');
+      let answer = await ask('Ваш ответ: ');
+      while (answer !== null && ![...VIEW, ...YES, ...NO].includes(answer)) answer = await ask('Нужна цифра 1, 2 или 3: ');
+      if (!VIEW.includes(answer)) return YES.includes(answer);
       if (!preview) {
         const dist = getDist();
         if (!dist) continue;
@@ -237,7 +241,7 @@ async function confirm(question, action, getDist) {
       }
       openInBrowser(preview.address);
       console.log(`\nСайт открыт: ${preview.address}`);
-      console.log('Он виден только на этом компьютере и закроется после ответа. Посмотрите и ответьте: да, посмотреть или Enter.');
+      console.log('Он виден только на этом компьютере и закроется после ответа «да» или «нет».');
     }
   } finally {
     preview?.stop();
@@ -283,7 +287,7 @@ async function publish(ctx) {
   if (!list.length) return console.log('\nНовых изменений нет: на GitHub уже последняя версия.');
   console.log(base ? '\nБудет опубликовано:' : '\nПервая публикация. Эти файлы увидят все:');
   print(list);
-  if (!(await confirm('Опубликовать?', 'отправить на GitHub', () => path.join(astro, 'dist')))) return console.log('Отменено, ничего не отправлено.');
+  if (!(await confirm('Опубликовать сайт?', 'отправить на GitHub', () => path.join(astro, 'dist')))) return console.log('Отменено, ничего не отправлено.');
   const works = [...new Set(list.map(({ file }) => file.match(/^content\/projects\/([^/]+)\//)?.[1]).filter(Boolean))];
   const version = commit(tree, base, !base ? 'Первая публикация' : works.length ? `Обновление работ: ${works.join(', ')}` : 'Обновление сайта');
   push(ctx.remote, version);
@@ -297,10 +301,16 @@ async function restore(ctx) {
   const versions = git('log', '--first-parent', '-n', '15', '--date=format:%d.%m.%Y %H:%M', '--format=%H%x09%ad%x09%s', current)
     .split('\n').map((line) => line.split('\t')).filter(([v]) => git('ls-tree', '--name-only', v).split('\n').includes('astro'));
   if (versions.length < 2) stop('На GitHub только одна версия сайта, возвращать нечего.');
-  console.log('\nВерсии сайта:');
-  versions.forEach(([, date, subject], i) => console.log(`  ${i}. ${date}  ${subject}${i ? '' : '  (сейчас на сайте)'}`));
-  const n = Number((await ask('\nНомер версии, которую вернуть (Enter — отмена): ')) || NaN);
-  if (!Number.isInteger(n) || !versions[n] || n === 0) return console.log('Отменено, ничего не изменено.');
+  // Нынешняя версия (номер 0) показана отдельно: возвращать её незачем, а 0 в списке означает отмену
+  const [[, date, subject], ...older] = versions;
+  console.log(`\nСейчас на сайте: ${date}  ${subject}`);
+  console.log('\nВыберите версию сайта, которую хотите вернуть:');
+  older.forEach(([, d, text], i) => console.log(`  ${String(i + 1).padStart(2)}  ${d}  ${text}`));
+  console.log('   0  отмена (оставить текущую версию сайта)');
+  let answer = await ask('Введите номер и нажмите Enter: ');
+  while (answer !== null && !(/^\d+$/.test(answer) && versions[Number(answer)])) answer = await ask(`Нужен номер от 0 до ${older.length}: `);
+  const n = Number(answer);
+  if (!n) return console.log('Отменено, ничего не изменено.');
   run(['read-tree', versions[n][0]]);
   const target = writeTree();
   const list = changes(treeOf(current), target);
